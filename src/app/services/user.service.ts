@@ -108,18 +108,20 @@ export class UserService {
       .pipe(map((res) => this.mapUserResponse(res.data)));
   }
 
+  // Sólo ADMIN: da de baja al usuario y borra también sus reseñas y playlists
   deleteUser(userId: number): Observable<User> {
-    const endpoint = `${this.usersEndpoint}/${userId}`;
-    const token = localStorage.getItem('token');
-
-    if (!token) {
-      throw new Error('Authentication required');
-    }
-
-    const headers = { authorization: `Bearer ${token}` };
-
     return this.http
-      .delete<ApiResponse<User>>(endpoint, { headers })
-      .pipe(map((res) => res.data));
+      .delete<ApiResponse<UserResponseDTO>>(`${this.usersEndpoint}/${userId}`)
+      .pipe(map((res) => this.mapUserResponse(res.data)));
+  }
+
+  // Sólo ADMIN: da o quita el rol ADMIN a otro usuario
+  changeRole(userId: number, makeAdmin: boolean): Observable<User> {
+    return this.http
+      .patch<ApiResponse<UserResponseDTO>>(
+        `${this.usersEndpoint}/${userId}/role`,
+        { role: makeAdmin ? 'ADMIN' : 'USER' },
+      )
+      .pipe(map((res) => this.mapUserResponse(res.data)));
   }
 }

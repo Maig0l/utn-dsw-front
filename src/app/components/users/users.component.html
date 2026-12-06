@@ -1,0 +1,107 @@
+<section>
+  <h1>User Management</h1>
+
+  <!-- Search Bar -->
+  <div class="toolbar">
+    <mat-form-field appearance="outline" class="search-bar">
+      <mat-label>Search Users</mat-label>
+      <input
+        matInput
+        type="text"
+        [(ngModel)]="searchTerm"
+        (input)="filterUsers()"
+      />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+  </div>
+
+  @if (errorMessage) {
+    <p class="error-message">{{ errorMessage }}</p>
+  }
+
+  <!-- User Table -->
+  <table mat-table [dataSource]="paginatedUsers" class="mat-elevation-z8">
+    <!-- ID Column -->
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef>ID</th>
+      <td mat-cell *matCellDef="let user">{{ user.id }}</td>
+    </ng-container>
+
+    <!-- Nick Column -->
+    <ng-container matColumnDef="nick">
+      <th mat-header-cell *matHeaderCellDef>Nick</th>
+      <td mat-cell *matCellDef="let user">{{ user.nick }}</td>
+    </ng-container>
+
+    <!-- Email Column -->
+    <ng-container matColumnDef="email">
+      <th mat-header-cell *matHeaderCellDef>Email</th>
+      <td mat-cell *matCellDef="let user">{{ user.email }}</td>
+    </ng-container>
+
+    <!-- Role Column -->
+    <ng-container matColumnDef="role">
+      <th mat-header-cell *matHeaderCellDef>Role</th>
+      <td mat-cell *matCellDef="let user">
+        {{ user.is_admin ? "ADMIN" : "USER" }}
+      </td>
+    </ng-container>
+
+    <!-- Actions Column: no se puede actuar sobre uno mismo -->
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>Actions</th>
+      <td mat-cell *matCellDef="let user">
+        <button
+          mat-icon-button
+          color="primary"
+          [disabled]="isSelf(user)"
+          [title]="user.is_admin ? 'Remove admin role' : 'Make admin'"
+          (click)="toggleAdmin(user)"
+        >
+          <mat-icon>{{
+            user.is_admin ? "remove_moderator" : "add_moderator"
+          }}</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          color="warn"
+          [disabled]="isSelf(user)"
+          title="Delete user"
+          (click)="openDeleteDialog(user)"
+        >
+          <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+  </table>
+
+  <!-- Paginator -->
+  <mat-paginator
+    [length]="filteredUsers.length"
+    [pageSize]="5"
+    [pageSizeOptions]="[5, 10, 20]"
+    (page)="onPageChange($event)"
+  >
+  </mat-paginator>
+</section>
+
+<!-- Popup Delete Dialog -->
+<ng-template #deleteDialogTemplate>
+  <h1 mat-dialog-title>Delete user "{{ userToDelete?.nick }}"</h1>
+  <div mat-dialog-content>
+    <p>
+      Are you sure you want to delete this user? Their reviews and playlists
+      will be deleted too. This cannot be undone.
+    </p>
+  </div>
+  <div mat-dialog-actions align="end">
+    <button mat-button (click)="closeDeleteDialog()">Cancel</button>
+    <button mat-raised-button color="warn" (click)="confirmDeleteUser()">
+      <mat-icon>delete</mat-icon>
+      Delete
+    </button>
+  </div>
+</ng-template>

@@ -20,4 +20,5 @@ export interface Game {
   shops: Shop[];
   cumulativeRating: number;
   reviewCount: number;
+  averageRating: number;
 }

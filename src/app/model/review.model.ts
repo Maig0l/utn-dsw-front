@@ -1,9 +1,9 @@
-import { User } from './user.model';
+import { Author } from './user.model';
 import { Game } from './game.model';
 
 export interface Review {
   id: number;
-  author: User;
+  author: Author;
   game: Game;
   score: number;
   title?: string;

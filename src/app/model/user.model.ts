@@ -2,6 +2,13 @@ import { Playlist } from './playlist.model';
 import { Review } from './review.model.js';
 import { Tag } from './tag.model.js';
 
+// Autor de una reseña o playlist, tal como lo responde el back: solo estos campos son públicos
+export interface Author {
+  id: number;
+  nick: string;
+  profileImg?: string;
+}
+
 export interface User {
   id: number;
   nick: string;

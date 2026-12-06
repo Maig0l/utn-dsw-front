@@ -133,7 +133,7 @@ export class PlaylistEditComponent implements OnInit {
 
         // Verificar si el usuario actual es el propietario de la playlist
         const currentUser = this.loginService.currentUserData;
-        if (currentUser.id !== playlist.owner) {
+        if (currentUser.id !== playlist.author.id) {
           this.snackBar.open(
             'You do not have permission to edit this playlist',
             'Close',
@@ -152,7 +152,7 @@ export class PlaylistEditComponent implements OnInit {
           name: playlist.name,
           description: playlist.description,
           isPrivate: playlist.isPrivate,
-          owner: playlist.owner,
+          owner: playlist.author.id,
         });
 
         // Cargar los juegos de la playlist en gameSelected

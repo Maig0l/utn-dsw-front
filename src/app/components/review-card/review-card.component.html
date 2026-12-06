@@ -2,7 +2,7 @@
   <div class="head">
     @if (showProfilePicture) {
       <img
-        [src]="linkToStaticResource(review().author.profile_img)"
+        [src]="linkToStaticResource(review().author.profileImg)"
         [alt]="review().author.nick + '\'s profile picture'"
       />
     }
@@ -51,7 +51,7 @@
       <div class="head">
         @if (showProfilePicture) {
           <img
-            [src]="linkToStaticResource(review().author.profile_img)"
+            [src]="linkToStaticResource(review().author.profileImg)"
             [alt]="review().author.nick + '\'s profile picture'"
           />
         }

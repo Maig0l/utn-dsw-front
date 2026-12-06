@@ -98,14 +98,8 @@ export class GameDetailsComponent implements OnInit, OnDestroy {
   fetchGameData() {
     this.gameService.getOneGame(this.gameId).subscribe((response) => {
       this.game = response;
-      // Verificar si hay reviews antes de calcular el score
-      if (this.game.reviewCount > 0) {
-        this.score = parseFloat(
-          (this.game.cumulativeRating / this.game.reviewCount).toFixed(1),
-        );
-      } else {
-        this.score = 0; // Sin reviews, score es 0
-      }
+      // El promedio lo calcula el back (0 si no hay reviews)
+      this.score = this.game.averageRating;
 
       this.devs = this.game.studios.filter(
         (studio) => studio.type === 'Developer' || studio.type === 'Both',
@@ -136,14 +130,7 @@ export class GameDetailsComponent implements OnInit, OnDestroy {
     // Refrescar los datos del juego para obtener el rating actualizado
     this.gameService.getOneGame(this.gameId).subscribe((response) => {
       this.game = response;
-      // Verificar si hay reviews antes de calcular el score
-      if (this.game.reviewCount > 0) {
-        this.score = parseFloat(
-          (this.game.cumulativeRating / this.game.reviewCount).toFixed(1),
-        );
-      } else {
-        this.score = 0; // Sin reviews, score es 0
-      }
+      this.score = this.game.averageRating;
 
       // Después refrescar las reviews
       this.fetchReviews();

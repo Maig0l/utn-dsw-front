@@ -24,6 +24,7 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { debounceTime, map, Observable, switchMap } from 'rxjs';
 import { GameService } from '../../services/game.service';
 import { MatChipsModule } from '@angular/material/chips';
+import { ErrorNotifierService } from '../../services/error-notifier.service';
 
 @Component({
   selector: 'app-playlist',
@@ -54,6 +55,7 @@ import { MatChipsModule } from '@angular/material/chips';
 })
 export class PlaylistComponent implements OnInit {
   constructor(
+    private errorNotifier: ErrorNotifierService,
     private playlistService: PlaylistService,
     private gameService: GameService,
     private router: Router,
@@ -130,9 +132,12 @@ export class PlaylistComponent implements OnInit {
         this.user.id, // TODO cambiar por los datos del user bien puestos
         this.gameSelected.map((game) => game.id),
       )
-      .subscribe((responsePlaylist) => {
-        this.playlist = responsePlaylist;
-        this.playlistCreated = true;
+      .subscribe({
+        next: (responsePlaylist) => {
+          this.playlist = responsePlaylist;
+          this.playlistCreated = true;
+        },
+        error: (error) => this.errorNotifier.show(error),
       });
   }
   goToUserProfile() {

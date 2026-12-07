@@ -28,6 +28,7 @@ import { User } from '../../model/user.model.js';
 import { environment } from '../../../environments/environment';
 import { LoginService } from '../../services/auth/login.service';
 import { linkToStaticResource } from '../../../utils/linkToStaticResource';
+import { ErrorNotifierService } from '../../services/error-notifier.service';
 
 @Component({
   selector: 'app-user-edit-succss-dialog',
@@ -121,8 +122,7 @@ export class UserEditComponent implements OnInit {
           next: () => {
             this.profileImgFile = null;
           },
-          error: (error) =>
-            console.error('Error uploading Profile picture:', error),
+          error: (error) => this.errorNotifier.show(error),
         });
     }
   }
@@ -160,6 +160,7 @@ export class UserEditComponent implements OnInit {
   //--------------------------------
 
   constructor(
+    private errorNotifier: ErrorNotifierService,
     private router: Router,
     private route: ActivatedRoute,
     private userService: UserService,
@@ -274,17 +275,23 @@ export class UserEditComponent implements OnInit {
         linked_accounts_array, // Use the linkedAccountsArray here
         this.tagSelected.map((tag) => tag.id),
       )
-      .subscribe((responseUser) => {
-        this.user = responseUser;
-        this.userUpdated = true;
-        this.uploadImages();
+      .subscribe({
+        next: (responseUser) => {
+          this.user = responseUser;
+          this.userUpdated = true;
+          this.uploadImages();
 
-        const dialogRef = this.dialog.open(UserEditSuccessDialogComponent);
+          const dialogRef = this.dialog.open(UserEditSuccessDialogComponent);
 
-        setTimeout(() => {
-          dialogRef.close();
-          this.router.navigate(['/user/' + this.updateForm.value.nick]);
-        }, 2000);
+          setTimeout(() => {
+            dialogRef.close();
+            this.router.navigate(['/user/' + this.updateForm.value.nick]);
+          }, 2000);
+        },
+        error: (error) => {
+          this.userUpdated = false;
+          this.errorNotifier.show(error);
+        },
       });
   }
 

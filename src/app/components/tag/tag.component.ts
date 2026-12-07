@@ -11,6 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { FormsModule } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
+import { ErrorNotifierService } from '../../services/error-notifier.service';
 
 @Component({
   selector: 'app-tag',
@@ -51,6 +52,7 @@ export class TagComponent implements OnInit {
   tagToDelete = '';
 
   constructor(
+    private errorNotifier: ErrorNotifierService,
     private tagService: TagService,
     private dialog: MatDialog,
   ) {
@@ -173,9 +175,15 @@ export class TagComponent implements OnInit {
 
   confirmDeleteTag(): void {
     if (this.tagIdToDelete !== null) {
-      this.tagService.deleteTag(this.tagIdToDelete).subscribe(() => {
-        this.loadTags();
-        this.closeDeleteDialog();
+      this.tagService.deleteTag(this.tagIdToDelete).subscribe({
+        next: () => {
+          this.loadTags();
+          this.closeDeleteDialog();
+        },
+        error: (error) => {
+          this.errorNotifier.show(error);
+          this.closeDeleteDialog();
+        },
       });
     }
   }

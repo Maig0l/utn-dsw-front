@@ -25,6 +25,7 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { debounceTime, map, Observable, switchMap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { FranchiseComponent } from '../franchise/franchise.component.js';
+import { ErrorNotifierService } from '../../services/error-notifier.service';
 
 @Component({
   selector: 'app-edit-game',
@@ -98,7 +99,7 @@ export class EditGameComponent implements OnInit {
         next: () => {
           this.portraitFile = null;
         },
-        error: (error) => console.error('Error uploading portrait:', error),
+        error: (error) => this.errorNotifier.show(error),
       });
     }
 
@@ -107,7 +108,7 @@ export class EditGameComponent implements OnInit {
         next: () => {
           this.bannerFile = null;
         },
-        error: (error) => console.error('Error uploading banner:', error),
+        error: (error) => this.errorNotifier.show(error),
       });
     }
   }
@@ -262,6 +263,7 @@ export class EditGameComponent implements OnInit {
   //--------------------------------
 
   constructor(
+    private errorNotifier: ErrorNotifierService,
     private router: Router,
     private route: ActivatedRoute,
     private gameService: GameService,
@@ -353,7 +355,7 @@ export class EditGameComponent implements OnInit {
           this.uploadImages();
         },
         error: (error) => {
-          console.error('Error updating game:', error);
+          this.errorNotifier.show(error);
         },
       });
   }

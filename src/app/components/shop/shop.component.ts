@@ -10,6 +10,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
+import { ErrorNotifierService } from '../../services/error-notifier.service';
 import { FormsModule } from '@angular/forms'; // Import FormsModule
 import { MatTableModule } from '@angular/material/table'; // Import MatTableModule
 
@@ -52,6 +53,7 @@ export class ShopComponent implements OnInit {
   shopToDelete = '';
 
   constructor(
+    private errorNotifier: ErrorNotifierService,
     private shopService: ShopService,
     private dialog: MatDialog,
   ) {
@@ -179,9 +181,15 @@ export class ShopComponent implements OnInit {
 
   confirmDeleteShop(): void {
     if (this.shopIdToDelete !== null) {
-      this.shopService.deleteShop(this.shopIdToDelete).subscribe(() => {
-        this.loadShops();
-        this.closeDeleteDialog();
+      this.shopService.deleteShop(this.shopIdToDelete).subscribe({
+        next: () => {
+          this.loadShops();
+          this.closeDeleteDialog();
+        },
+        error: (error) => {
+          this.errorNotifier.show(error);
+          this.closeDeleteDialog();
+        },
       });
     }
   }

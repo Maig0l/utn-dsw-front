@@ -9,7 +9,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { PlaylistService } from '../services/playlist.service';
+import { PlaylistService } from '../../services/playlist.service';
 import { Playlist } from '../../model/playlist.model';
 import { GameService } from '../../services/game.service';
 import { ActivatedRoute, Router } from '@angular/router';

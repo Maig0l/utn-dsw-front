@@ -115,6 +115,13 @@ export class UserService {
       .pipe(map((res) => this.mapUserResponse(res.data)));
   }
 
+  // El back saca del token qué cuenta borrar
+  deleteOwnAccount(): Observable<User> {
+    return this.http
+      .delete<ApiResponse<UserResponseDTO>>(`${this.usersEndpoint}/me`)
+      .pipe(map((res) => this.mapUserResponse(res.data)));
+  }
+
   // Sólo ADMIN: da o quita el rol ADMIN a otro usuario
   changeRole(userId: number, makeAdmin: boolean): Observable<User> {
     return this.http

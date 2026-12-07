@@ -126,6 +126,7 @@ export class UserComponent implements OnInit {
 
   user: User | undefined;
   canEditProfile = false;
+  canDeleteAccount = false;
 
   // Computed property para playlists visibles
   get visiblePlaylists(): Playlist[] {
@@ -255,7 +256,7 @@ export class UserComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe((confirmed: boolean) => {
       if (confirmed && this.user) {
-        this.userService.deleteUser(this.user.id).subscribe({
+        this.userService.deleteOwnAccount().subscribe({
           next: () => {
             this.snackBar.open('User deleted successfully', 'Close', {
               duration: 3000,
@@ -344,6 +345,9 @@ export class UserComponent implements OnInit {
     this.canEditProfile =
       this.loginService.isLoggedIn() &&
       this.loginService.currentUserData.nick === profileNick;
+    // Un admin no puede borrar su propia cuenta (el back también lo impide)
+    this.canDeleteAccount =
+      this.canEditProfile && !this.loginService.currentUserData.is_admin;
   }
 
   protected readonly linkToStaticResource = linkToStaticResource;

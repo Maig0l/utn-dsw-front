@@ -23,6 +23,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { LoginService } from '../../services/auth/login.service';
 import { ReviewCardGameComponent } from '../../components/review-card-game/review-card-game.component';
 import { linkToStaticResource } from '../../../utils/linkToStaticResource';
+import { ErrorNotifierService } from '../../services/error-notifier.service';
 
 @Component({
   selector: 'app-game-details',
@@ -43,6 +44,7 @@ import { linkToStaticResource } from '../../../utils/linkToStaticResource';
 })
 export class GameDetailsComponent implements OnInit, OnDestroy {
   constructor(
+    private errorNotifier: ErrorNotifierService,
     private route: ActivatedRoute,
     private gameService: GameService,
     private reviewService: ReviewService,
@@ -185,8 +187,9 @@ export class GameDetailsComponent implements OnInit, OnDestroy {
 
   // DELETE GAME ( TODO: maybe inside edit game??)
   deleteGame() {
-    this.gameService.deleteGame(this.gameId ?? 0).subscribe(() => {
-      this.router.navigate(['/homepage']);
+    this.gameService.deleteGame(this.gameId ?? 0).subscribe({
+      next: () => this.router.navigate(['/homepage']),
+      error: (error) => this.errorNotifier.show(error),
     });
   }
 
@@ -260,8 +263,7 @@ export class GameDetailsComponent implements OnInit, OnDestroy {
       this.isEditingUserReview = false;
       this.refreshGameAndReviews(); // Actualizar tanto el juego como las reviews
       alert('Review updated successfully!');
-    } else {
-      alert('Failed to update review. Please try again.');
     }
+    // Si falló, el formulario ya mostró el motivo
   }
 }

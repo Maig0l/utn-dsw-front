@@ -12,6 +12,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { FormsModule } from '@angular/forms'; // Import FormsModule
 import { MatTableModule } from '@angular/material/table'; // Import MatTableModule
 import { MatSelectModule } from '@angular/material/select';
+import { ErrorNotifierService } from '../../services/error-notifier.service';
 
 @Component({
   selector: 'app-studio',
@@ -53,6 +54,7 @@ export class StudioComponent implements OnInit {
   studioToDelete = '';
 
   constructor(
+    private errorNotifier: ErrorNotifierService,
     private studioService: StudioService,
     private dialog: MatDialog,
   ) {
@@ -187,9 +189,15 @@ export class StudioComponent implements OnInit {
 
   confirmDeleteStudio(): void {
     if (this.studioIdToDelete !== null) {
-      this.studioService.deleteStudio(this.studioIdToDelete).subscribe(() => {
-        this.loadStudios();
-        this.closeDeleteDialog();
+      this.studioService.deleteStudio(this.studioIdToDelete).subscribe({
+        next: () => {
+          this.loadStudios();
+          this.closeDeleteDialog();
+        },
+        error: (error) => {
+          this.errorNotifier.show(error);
+          this.closeDeleteDialog();
+        },
       });
     }
   }

@@ -13,6 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
 
 import { linkToStaticResource } from '../../../utils/linkToStaticResource';
+import { ErrorNotifierService } from '../../services/error-notifier.service';
 
 @Component({
   selector: 'app-platform',
@@ -60,6 +61,7 @@ export class PlatformComponent implements OnInit {
   protected readonly linkToStaticResource = linkToStaticResource;
 
   constructor(
+    private errorNotifier: ErrorNotifierService,
     private platformService: PlatformService,
     private dialog: MatDialog,
   ) {
@@ -144,12 +146,16 @@ export class PlatformComponent implements OnInit {
   // Confirma el borrado
   confirmDeletePlatform(): void {
     if (this.platformIdToDelete !== null) {
-      this.platformService
-        .deletePlatform(this.platformIdToDelete)
-        .subscribe(() => {
+      this.platformService.deletePlatform(this.platformIdToDelete).subscribe({
+        next: () => {
           this.loadPlatforms();
           this.closeDeleteDialog();
-        });
+        },
+        error: (error) => {
+          this.errorNotifier.show(error);
+          this.closeDeleteDialog();
+        },
+      });
     }
   }
 

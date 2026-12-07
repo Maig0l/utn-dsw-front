@@ -28,6 +28,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatDividerModule } from '@angular/material/divider';
 import { debounceTime, map, Observable, switchMap } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { ErrorNotifierService } from '../../services/error-notifier.service';
 
 @Component({
   selector: 'app-game',
@@ -321,6 +322,7 @@ export class GameComponent implements OnInit {
   apiUrl = environment.apiUrl;
 
   constructor(
+    private errorNotifier: ErrorNotifierService,
     private gameService: GameService,
     private tagService: TagService,
     private franchiseService: FranchiseService,
@@ -388,10 +390,13 @@ export class GameComponent implements OnInit {
         this.shopSelected.map((shop) => shop.id),
         this.platformSelected.map((platform) => platform.id),
       )
-      .subscribe((responseGame) => {
-        this.game = responseGame;
-        this.lastGameId = responseGame.id;
-        this.gameCreated = true;
+      .subscribe({
+        next: (responseGame) => {
+          this.game = responseGame;
+          this.lastGameId = responseGame.id;
+          this.gameCreated = true;
+        },
+        error: (error) => this.errorNotifier.show(error),
       });
 
     //router.navigate(['/games']); TODO

@@ -12,6 +12,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { FormsModule } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
+import { ErrorNotifierService } from '../../services/error-notifier.service';
 
 @Component({
   selector: 'app-game-crud',
@@ -52,6 +53,7 @@ export class GameCrudComponent implements OnInit {
   gameToDelete = '';
 
   constructor(
+    private errorNotifier: ErrorNotifierService,
     private gameService: GameService,
     private dialog: MatDialog,
     private router: Router,
@@ -210,9 +212,15 @@ export class GameCrudComponent implements OnInit {
 
   confirmDeleteGame(): void {
     if (this.gameIdToDelete !== null) {
-      this.gameService.deleteGame(this.gameIdToDelete).subscribe(() => {
-        this.loadGames();
-        this.closeDeleteDialog();
+      this.gameService.deleteGame(this.gameIdToDelete).subscribe({
+        next: () => {
+          this.loadGames();
+          this.closeDeleteDialog();
+        },
+        error: (error) => {
+          this.errorNotifier.show(error);
+          this.closeDeleteDialog();
+        },
       });
     }
   }

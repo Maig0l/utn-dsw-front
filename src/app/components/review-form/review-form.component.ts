@@ -7,6 +7,7 @@ import { CommonModule } from '@angular/common';
 import { ReviewPostBody, ReviewService } from '../../services/review.service';
 import { Router } from '@angular/router';
 import { LoginService } from '../../services/auth/login.service';
+import { ErrorNotifierService } from '../../services/error-notifier.service';
 
 @Component({
   selector: 'app-review-form',
@@ -17,6 +18,7 @@ import { LoginService } from '../../services/auth/login.service';
 })
 export class ReviewFormComponent implements OnInit {
   constructor(
+    private errorNotifier: ErrorNotifierService,
     private reviewService: ReviewService,
     private router: Router,
     private loginService: LoginService,
@@ -97,7 +99,7 @@ export class ReviewFormComponent implements OnInit {
         .subscribe({
           next: (res) => this.submitSuccessful.emit(res.data ? true : false),
           error: (err) => {
-            console.error('Error updating review:', err);
+            this.errorNotifier.show(err);
             this.submitSuccessful.emit(false);
           },
         });
@@ -111,7 +113,7 @@ export class ReviewFormComponent implements OnInit {
         .subscribe({
           next: (res) => this.submitSuccessful.emit(res.data ? true : false),
           error: (err) => {
-            console.error('Error creating review:', err);
+            this.errorNotifier.show(err);
             this.submitSuccessful.emit(false);
           },
         });

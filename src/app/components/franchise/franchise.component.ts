@@ -16,6 +16,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatChipsModule } from '@angular/material/chips';
 import { Observable, debounceTime, forkJoin, map, switchMap } from 'rxjs';
+import { ErrorNotifierService } from '../../services/error-notifier.service';
 
 @Component({
   selector: 'app-franchise',
@@ -64,6 +65,7 @@ export class FranchiseComponent implements OnInit {
   franchiseToDelete = '';
 
   constructor(
+    private errorNotifier: ErrorNotifierService,
     private franchiseService: FranchiseService,
     private gameService: GameService,
     private dialog: MatDialog,
@@ -236,9 +238,15 @@ export class FranchiseComponent implements OnInit {
     if (this.franchiseIdToDelete !== null) {
       this.franchiseService
         .deleteFranchise(this.franchiseIdToDelete)
-        .subscribe(() => {
-          this.loadFranchises();
-          this.closeDeleteDialog();
+        .subscribe({
+          next: () => {
+            this.loadFranchises();
+            this.closeDeleteDialog();
+          },
+          error: (error) => {
+            this.errorNotifier.show(error);
+            this.closeDeleteDialog();
+          },
         });
     }
   }

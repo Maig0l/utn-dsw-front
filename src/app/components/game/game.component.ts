@@ -27,7 +27,7 @@ import { Studio } from '../../model/studio.model';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDividerModule } from '@angular/material/divider';
 import { debounceTime, map, Observable, switchMap } from 'rxjs';
-import { environment } from '../../../enviroment/enviroment';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-game',

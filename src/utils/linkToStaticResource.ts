@@ -1,4 +1,4 @@
-import { environment } from '../enviroment/enviroment';
+import { environment } from '../environments/environment';
 
 /**
  * Devuelve un link válido para un archivo, sin importar que esté guardado en nuestro "bucket"

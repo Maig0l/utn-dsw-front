@@ -25,7 +25,7 @@ import { Tag } from '../../model/tag.model';
 import { debounceTime, map, Observable, switchMap } from 'rxjs';
 import { ActivatedRoute, Router, Params } from '@angular/router';
 import { User } from '../../model/user.model.js';
-import { environment } from '../../../enviroment/enviroment';
+import { environment } from '../../../environments/environment';
 import { LoginService } from '../../services/auth/login.service';
 import { linkToStaticResource } from '../../../utils/linkToStaticResource';
 

@@ -2,7 +2,7 @@ import { Component, Input, input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Review } from '../../model/review.model';
-import { environment } from '../../../enviroment/enviroment';
+import { environment } from '../../../environments/environment';
 import { MatIconModule } from '@angular/material/icon';
 import { linkToStaticResource } from '../../../utils/linkToStaticResource';
 

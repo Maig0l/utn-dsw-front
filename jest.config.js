@@ -8,7 +8,6 @@ module.exports ={
     setupFilesAfterEnv:['<rootDir>/src/test.ts'],
     moduleNameMapper: {
         '(.*)/environments/environment(\\.js)?$': '<rootDir>/src/environments/environment.mock.ts',
-        '(.*)/enviroment/enviroment(\\.js)?$': '<rootDir>/src/environments/environment.mock.ts',
         '^(\\.{1,2}/.*)\\.js$': '$1',
     },
     collectCoverage:true,

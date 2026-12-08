@@ -23,7 +23,7 @@ import { ShopService } from '../../services/shop.service';
 import { StudioService } from '../../services/studio.service';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { debounceTime, map, Observable, switchMap } from 'rxjs';
-import { environment } from '../../../environments/environment';
+import { linkToStaticResource } from '../../../utils/linkToStaticResource';
 import { ErrorNotifierService } from '../../services/error-notifier.service';
 
 @Component({
@@ -62,7 +62,7 @@ export class EditGameComponent implements OnInit {
   portraitPreview: string | null = null;
   bannerPreview: string | null = null;
 
-  apiUrl = environment.apiUrl;
+  protected readonly linkToStaticResource = linkToStaticResource;
 
   //------------------------------
   // IMAGE UPLOAD

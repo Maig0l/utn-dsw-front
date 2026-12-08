@@ -7,7 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { CommonModule } from '@angular/common';
 import { Game } from '../../model/game.model';
 import { Review } from '../../model/review.model';
-import { environment } from '../../../environments/environment';
+import { linkToStaticResource } from '../../../utils/linkToStaticResource';
 
 @Component({
   selector: 'app-review',
@@ -31,7 +31,7 @@ export class ReviewComponent implements OnInit {
 
   hoverRating = 0;
 
-  apiUrl = environment.apiUrl;
+  protected readonly linkToStaticResource = linkToStaticResource;
 
   constructor(
     private route: ActivatedRoute,

@@ -51,7 +51,7 @@
           [src]="
             portraitPreview
               ? portraitPreview
-              : apiUrl + updateForm.value.portrait
+              : linkToStaticResource(updateForm.value.portrait ?? '')
           "
           alt=""
           class="preview-image"
@@ -76,7 +76,9 @@
         <img
           *ngIf="bannerPreview || updateForm.value.banner"
           [src]="
-            bannerPreview ? bannerPreview : apiUrl + updateForm.value.banner
+            bannerPreview
+              ? bannerPreview
+              : linkToStaticResource(updateForm.value.banner ?? '')
           "
           alt=""
           class="preview-image"

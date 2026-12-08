@@ -24,7 +24,6 @@ import { StudioService } from '../../services/studio.service';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { debounceTime, map, Observable, switchMap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { FranchiseComponent } from '../franchise/franchise.component.js';
 import { ErrorNotifierService } from '../../services/error-notifier.service';
 
 @Component({

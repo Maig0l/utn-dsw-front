@@ -58,7 +58,7 @@ export class ReviewService {
   deleteReview(userToken: string, reviewId: number) {
     const authHeader = `Bearer ${userToken}`;
     const endpoint = `${this.reviewsEndpoint}/${reviewId}`;
-    return this.http.delete<ApiResponse<any>>(endpoint, {
+    return this.http.delete<ApiResponse<Review>>(endpoint, {
       headers: { authorization: authHeader },
     });
   }

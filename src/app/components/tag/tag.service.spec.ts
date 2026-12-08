@@ -11,7 +11,6 @@ import { AppComponent } from '../../app.component';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 describe('TagService', () => {
-  let component: TagComponent;
   let fixture: ComponentFixture<TagComponent>;
   let service: TagService;
   let httpMock: HttpTestingController;
@@ -29,7 +28,6 @@ describe('TagService', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(TagComponent);
-    component = fixture.componentInstance;
     fixture.detectChanges();
     service = TestBed.inject(TagService);
     httpMock = TestBed.inject(HttpTestingController);

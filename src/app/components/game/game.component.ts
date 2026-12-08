@@ -8,6 +8,7 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { TagService } from '../../services/tag.service';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -273,7 +274,7 @@ export class GameComponent implements OnInit {
   bannerUrl!: string;
 
   // Objeto para almacenar errores de campo
-  fieldErrors: { [key: string]: string } = {};
+  fieldErrors: Record<string, string> = {};
 
   // Limpiar error específico de un campo
   clearFieldError(fieldName: string) {
@@ -288,7 +289,7 @@ export class GameComponent implements OnInit {
   }
 
   // Procesar errores del backend
-  processBackendErrors(error: any) {
+  processBackendErrors(error: HttpErrorResponse) {
     this.clearFieldErrors();
 
     if (error.error && error.error.message) {

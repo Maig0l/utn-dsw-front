@@ -73,7 +73,7 @@ export class LoginComponent {
     };
 
     this.loginService.login(requestBody).subscribe({
-      next: (userData) => {
+      next: () => {
         this.router.navigate(['/homepage']);
       },
       error: (error) => {

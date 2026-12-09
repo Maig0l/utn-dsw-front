@@ -199,7 +199,6 @@ export class SearchFiltersComponent implements OnInit {
     end: new FormControl<Date | null>(null),
   });
   readonly startDate = new Date(2016, 0, 1);
-  readonly defaultDate = new Date(1970, 0, 1);
   //--------------------------------
   //STAR FILTER
   minStarValue = 0;
@@ -218,19 +217,19 @@ export class SearchFiltersComponent implements OnInit {
 
   ngOnInit() {
     this.filteredTagOptions = this.tagControl.valueChanges.pipe(
-      debounceTime(1500),
+      debounceTime(300),
       switchMap((value) => this._tagFilter(value || '')),
     );
     this.filteredPlatformOptions = this.platformControl.valueChanges.pipe(
-      debounceTime(1500),
+      debounceTime(300),
       switchMap((value) => this._platformFilter(value || '')),
     );
     this.filteredStudioOptions = this.studioControl.valueChanges.pipe(
-      debounceTime(1500),
+      debounceTime(300),
       switchMap((value) => this._studioFilter(value || '')),
     );
     this.filteredFranchiseOptions = this.franchiseControl.valueChanges.pipe(
-      debounceTime(1500),
+      debounceTime(300),
       switchMap((value) => this._franchiseFilter(value || '')),
     );
   }
@@ -265,8 +264,8 @@ export class SearchFiltersComponent implements OnInit {
         this.platformSelected.map((platform) => platform.id),
         this.studioSelected.map((studio) => studio.id),
         this.franchiseSelected.map((franchise) => franchise.id),
-        this.range.value.start ?? this.defaultDate,
-        this.range.value.end ?? this.defaultDate,
+        this.range.value.start ?? null,
+        this.range.value.end ?? null,
         this.minStarValue,
         this.maxStarValue,
       )

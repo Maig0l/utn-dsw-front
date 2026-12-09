@@ -276,23 +276,23 @@ export class EditGameComponent implements OnInit {
   ngOnInit() {
     // Get all tags
     this.filteredTagOptions = this.tagControl.valueChanges.pipe(
-      debounceTime(1500),
+      debounceTime(300),
       switchMap((value) => this._tagFilter(value || '')),
     );
     this.filteredStudioOptions = this.studioControl.valueChanges.pipe(
-      debounceTime(1500),
+      debounceTime(300),
       switchMap((value) => this._studioFilter(value || '')),
     );
     this.filteredFranchiseOptions = this.franchiseControl.valueChanges.pipe(
-      debounceTime(1500),
+      debounceTime(300),
       switchMap((value) => this._franchiseFilter(value || '')),
     );
     this.filteredShopOptions = this.shopControl.valueChanges.pipe(
-      debounceTime(1500),
+      debounceTime(300),
       switchMap((value) => this._shopFilter(value || '')),
     );
     this.filteredPlatformOptions = this.platformControl.valueChanges.pipe(
-      debounceTime(1500),
+      debounceTime(300),
       switchMap((value) => this._platformFilter(value || '')),
     );
 
@@ -302,16 +302,19 @@ export class EditGameComponent implements OnInit {
       this.game = data;
 
       // date formatting
-      const dateParts = data.releaseDate.split('-');
-      const date = new Date(
-        parseInt(dateParts[0], 10),
-        parseInt(dateParts[1], 10) - 1,
-        parseInt(dateParts[2], 10),
-      );
-      const day = ('0' + date.getDate()).slice(-2);
-      const month = ('0' + (date.getMonth() + 1)).slice(-2);
-      const year = ('000' + date.getFullYear()).slice(-4);
-      const formatedDate = `${year}-${month}-${day}`;
+      let formatedDate = '';
+      if (data.releaseDate) {
+        const dateParts = data.releaseDate.split('-');
+        const date = new Date(
+          parseInt(dateParts[0], 10),
+          parseInt(dateParts[1], 10) - 1,
+          parseInt(dateParts[2], 10),
+        );
+        const day = ('0' + date.getDate()).slice(-2);
+        const month = ('0' + (date.getMonth() + 1)).slice(-2);
+        const year = ('000' + date.getFullYear()).slice(-4);
+        formatedDate = `${year}-${month}-${day}`;
+      }
       this.franchiseSelected = data.franchise || { id: 0, name: '', games: [] };
       this.isFrSelected = data.franchise && data.franchise.id > 0;
       this.tagSelected = data.tags || [];

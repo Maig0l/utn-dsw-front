@@ -24,14 +24,6 @@
     >
       Username must be at least 4 characters long.
     </mat-error>
-    <mat-error
-      *ngIf="
-        username.hasError('forbiddenusername') &&
-        (username.touched || username.dirty)
-      "
-    >
-      Username cannot be Bob.
-    </mat-error>
   </mat-form-field>
 
   <mat-form-field appearance="fill" class="full-width">
@@ -49,13 +41,6 @@
       "
     >
       Password is required.
-    </mat-error>
-    <mat-error
-      *ngIf="
-        password.hasError('minlength') && (password.touched || password.dirty)
-      "
-    >
-      Password must be at least 4 characters long.
     </mat-error>
   </mat-form-field>
 

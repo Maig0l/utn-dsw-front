@@ -3,7 +3,6 @@ import {
   FormBuilder,
   Validators,
   ReactiveFormsModule,
-  AbstractControl,
 } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -36,17 +35,10 @@ export class LoginComponent {
   loginError = '';
 
   loginForm = this.fb.group({
-    username: [
-      '',
-      [Validators.required, Validators.minLength(4), this.forbidBobUsername],
-    ],
-    password: ['', [Validators.required, Validators.minLength(4)]],
+    username: ['', [Validators.required, Validators.minLength(4)]],
+    // Al loguearse no se valida el formato: si la contraseña no es correcta, el back responde 401
+    password: ['', Validators.required],
   });
-
-  forbidBobUsername(control: AbstractControl) {
-    const value = (control.value || '').toLowerCase();
-    return value === 'bob' ? { forbiddenusername: true } : null;
-  }
 
   constructor(
     private fb: FormBuilder,
@@ -65,6 +57,7 @@ export class LoginComponent {
     if (!this.loginForm.valid) {
       this.loginForm.markAllAsTouched();
       alert('Form is invalid');
+      return;
     }
 
     const requestBody: LoginRequest = {
@@ -78,7 +71,7 @@ export class LoginComponent {
       },
       error: (error) => {
         console.error(error);
-        this.loginError = error;
+        this.loginError = error.message;
       },
       complete: () => {
         this.loginForm.reset();

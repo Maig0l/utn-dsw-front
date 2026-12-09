@@ -2,11 +2,10 @@ import { Component } from '@angular/core';
 import {
   FormBuilder,
   Validators,
-  AbstractControl,
-  ValidationErrors,
   ValidatorFn,
   ReactiveFormsModule,
 } from '@angular/forms';
+import { ErrorStateMatcher } from '@angular/material/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { RegisterService } from '../../services/auth/register.service';
@@ -16,6 +15,7 @@ import { MatFormFieldModule, MatLabel } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { PASSWORD_PATTERN } from '../../../utils/passwordPolicy';
 
 @Component({
   selector: 'app-register',
@@ -44,16 +44,28 @@ export class RegisterComponent {
 
   registerForm = this.fb.group(
     {
-      nick: [
+      nick: ['', [Validators.required, Validators.minLength(4)]],
+      password: [
         '',
-        [Validators.required, Validators.minLength(4), this.forbidBob],
+        [
+          Validators.required,
+          Validators.minLength(8),
+          Validators.pattern(PASSWORD_PATTERN),
+        ],
       ],
-      password: ['', [Validators.required, Validators.minLength(8)]],
       confirmPassword: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
     },
     { validators: this.passwordsMatchValidator },
   );
+
+  // "No coinciden" es un error del formulario, no del campo: sin esto mat-error no lo muestra
+  confirmPasswordMatcher: ErrorStateMatcher = {
+    isErrorState: (control) =>
+      !!control &&
+      (control.touched || control.dirty) &&
+      (control.invalid || this.registerForm.hasError('passwordsDontMatch')),
+  };
 
   constructor(
     private fb: FormBuilder,
@@ -74,12 +86,6 @@ export class RegisterComponent {
     return this.registerForm.controls.email;
   }
 
-  forbidBob(control: AbstractControl): ValidationErrors | null {
-    return control.value?.toLowerCase() === 'bob'
-      ? { forbiddennick: true }
-      : null;
-  }
-
   register() {
     if (this.registerForm.valid) {
       this.registerService
@@ -89,7 +95,7 @@ export class RegisterComponent {
             this.router.navigateByUrl('/homepage');
           },
           error: (err) => {
-            this.registerError = err;
+            this.registerError = err.message;
             console.error(err);
           },
           complete: () => {

@@ -10,9 +10,6 @@
     <mat-error *ngIf="nick.hasError('minlength')">
       Username must be at least 4 characters.
     </mat-error>
-    <mat-error *ngIf="nick.hasError('forbiddennick')">
-      Username cannot be Bob.
-    </mat-error>
   </mat-form-field>
 
   <mat-form-field appearance="fill" class="full-width">
@@ -36,6 +33,11 @@
     <mat-error *ngIf="password.hasError('minlength')">
       Must be at least 8 characters.
     </mat-error>
+    <mat-error
+      *ngIf="!password.hasError('minlength') && password.hasError('pattern')"
+    >
+      Must include letters, numbers and special characters.
+    </mat-error>
   </mat-form-field>
   <span class="password-hint">
     (at least 8 characters, include letters, numbers and special characters)
@@ -43,11 +45,22 @@
 
   <mat-form-field appearance="fill" class="full-width">
     <mat-label>Confirm Password</mat-label>
-    <input matInput formControlName="confirmPassword" type="password" />
+    <input
+      matInput
+      formControlName="confirmPassword"
+      type="password"
+      autocomplete="new-password"
+      [errorStateMatcher]="confirmPasswordMatcher"
+    />
     <mat-error *ngIf="confirmPassword.hasError('required')">
       Confirm your password.
     </mat-error>
-    <mat-error *ngIf="registerForm.hasError('passwordsDontMatch')">
+    <mat-error
+      *ngIf="
+        !confirmPassword.hasError('required') &&
+        registerForm.hasError('passwordsDontMatch')
+      "
+    >
       Passwords must match.
     </mat-error>
   </mat-form-field>

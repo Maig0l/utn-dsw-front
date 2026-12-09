@@ -335,23 +335,23 @@ export class GameComponent implements OnInit {
 
   ngOnInit(): void {
     this.filteredTagOptions = this.tagControl.valueChanges.pipe(
-      debounceTime(1500),
+      debounceTime(300),
       switchMap((value) => this._tagFilter(value || '')),
     );
     this.filteredStudioOptions = this.studioControl.valueChanges.pipe(
-      debounceTime(1500),
+      debounceTime(300),
       switchMap((value) => this._studioFilter(value || '')),
     );
     this.filteredFranchiseOptions = this.franchiseControl.valueChanges.pipe(
-      debounceTime(1500),
+      debounceTime(300),
       switchMap((value) => this._franchiseFilter(value || '')),
     );
     this.filteredShopOptions = this.shopControl.valueChanges.pipe(
-      debounceTime(1500),
+      debounceTime(300),
       switchMap((value) => this._shopFilter(value || '')),
     );
     this.filteredPlatformOptions = this.platformControl.valueChanges.pipe(
-      debounceTime(1500),
+      debounceTime(300),
       switchMap((value) => this._platformFilter(value || '')),
     );
   }

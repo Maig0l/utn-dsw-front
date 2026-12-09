@@ -51,7 +51,11 @@ import { ErrorNotifierService } from '../../services/error-notifier.service';
     LoginService,
   ],
   templateUrl: './playlist.component.html',
-  styleUrl: './playlist.component.css',
+  // Comparte los estilos del formulario con la edición de playlists
+  styleUrls: [
+    '../playlist-edit/playlist-edit.component.css',
+    './playlist.component.css',
+  ],
 })
 export class PlaylistComponent implements OnInit {
   constructor(
@@ -79,8 +83,12 @@ export class PlaylistComponent implements OnInit {
     return this.gameService.findGamesByTitle(filterValue).pipe(
       map((data: Game[]) => {
         this.options = data;
-        return this.options.filter((option) =>
-          option.title.toLowerCase().includes(filterValue),
+        // Filtrar juegos que ya están seleccionados
+        const selectedGameIds = this.gameSelected.map((game) => game.id);
+        return this.options.filter(
+          (option) =>
+            option.title.toLowerCase().includes(filterValue) &&
+            !selectedGameIds.includes(option.id),
         );
       }),
     );
@@ -88,7 +96,7 @@ export class PlaylistComponent implements OnInit {
 
   gameSelected: Game[] = [];
   addGame(game: Game) {
-    if (this.gameSelected.includes(game)) {
+    if (this.gameSelected.some((selected) => selected.id === game.id)) {
       return;
     }
     this.gameSelected.push(game);

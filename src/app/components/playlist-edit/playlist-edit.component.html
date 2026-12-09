@@ -41,7 +41,6 @@
     </div>
     <mat-form-field class="example-full-width">
       <input
-        class="custom-input"
         type="text"
         placeholder="Search games..."
         aria-label="Game"
@@ -49,7 +48,10 @@
         [formControl]="myControl"
         [matAutocomplete]="auto"
       />
-      <mat-autocomplete #auto="matAutocomplete">
+      <mat-autocomplete
+        #auto="matAutocomplete"
+        class="playlist-edit-autocomplete"
+      >
         @for (option of filteredOptions | async; track option.id) {
           <mat-option [value]="option.title" (click)="addGame(option)">
             <div class="option-content">
@@ -64,12 +66,12 @@
         }
       </mat-autocomplete>
     </mat-form-field>
-    <button mat-mini-fab type="submit" class="primary">
+    <button mat-mini-fab type="submit" class="primary" aria-label="Save">
       <mat-icon>save</mat-icon>
     </button>
   </form>
   <div *ngIf="playlistUpdated" class="playlist-created">
-    <h1>Playlist created succesfully</h1>
+    <h1>Playlist updated successfully</h1>
     <span class="success-buttons">
       <button mat-raised-button color="primary" (click)="goToPlaylist()">
         <mat-icon>list</mat-icon>

@@ -125,6 +125,7 @@ export class ShopComponent implements OnInit {
         next: () => {
           this.loadShops();
           this.closeDialog();
+          this.notifySaved();
         },
         error: (errorResponse) => {
           this.handleBackendError(errorResponse);
@@ -135,12 +136,20 @@ export class ShopComponent implements OnInit {
         next: () => {
           this.loadShops();
           this.closeDialog();
+          this.notifySaved();
         },
         error: (errorResponse) => {
           this.handleBackendError(errorResponse);
         },
       });
     }
+  }
+
+  // Aviso al guardar desde el diálogo de alta o edición
+  private notifySaved(): void {
+    this.errorNotifier.success(
+      `Shop ${this.dialogMode === 'add' ? 'created' : 'updated'} successfully`,
+    );
   }
 
   handleBackendError(errorResponse: { error: { message: string } }): void {
@@ -155,16 +164,8 @@ export class ShopComponent implements OnInit {
         this.dialogForm.get('site')?.setErrors({ backend: errorMessage });
       } else {
         // Handle unexpected errors
-        alert('An unexpected error occurred: ' + errorMessage);
+        this.errorNotifier.error(errorMessage);
       }
-    }
-  }
-
-  deleteShop(id: number): void {
-    if (confirm('Are you sure you want to delete this shop?')) {
-      this.shopService.deleteShop(id).subscribe(() => {
-        this.loadShops();
-      });
     }
   }
 
@@ -185,6 +186,7 @@ export class ShopComponent implements OnInit {
         next: () => {
           this.loadShops();
           this.closeDeleteDialog();
+          this.errorNotifier.success('Shop deleted successfully');
         },
         error: (error) => {
           this.errorNotifier.show(error);

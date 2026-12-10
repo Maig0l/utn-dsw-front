@@ -70,6 +70,23 @@ describe('UserComponent: delete own account', () => {
     expect(loginService.logout).toHaveBeenCalled();
   });
 
+  it('deletes one of my playlists after confirming', () => {
+    setup(false);
+    const component = fixture.componentInstance;
+    const playlist = { id: 5, name: 'Favoritos', isPrivate: false };
+    component.playlists = [playlist, { id: 6, name: 'Otra' }] as never;
+    // PlaylistService.deletePlaylist toma el token de localStorage
+    localStorage.setItem('token', 'test-token');
+
+    component.deletePlaylist(playlist as never);
+    http
+      .expectOne((r) => r.method === 'DELETE' && r.url.endsWith('/playlists/5'))
+      .flush({ message: 'Playlist deleted', data: playlist });
+
+    expect(component.playlists.map((p) => p.id)).toEqual([6]);
+    localStorage.removeItem('token');
+  });
+
   it('does not offer an admin to delete their own account', () => {
     setup(true);
 

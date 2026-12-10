@@ -129,6 +129,7 @@ export class StudioComponent implements OnInit {
           next: () => {
             this.loadStudios();
             this.closeDialog();
+            this.notifySaved();
           },
           error: (errorResponse) => {
             this.handleBackendError(errorResponse);
@@ -141,12 +142,20 @@ export class StudioComponent implements OnInit {
           next: () => {
             this.loadStudios();
             this.closeDialog();
+            this.notifySaved();
           },
           error: (errorResponse) => {
             this.handleBackendError(errorResponse);
           },
         });
     }
+  }
+
+  // Aviso al guardar desde el diálogo de alta o edición
+  private notifySaved(): void {
+    this.errorNotifier.success(
+      `Studio ${this.dialogMode === 'add' ? 'created' : 'updated'} successfully`,
+    );
   }
 
   handleBackendError(errorResponse: { error: { message: string } }): void {
@@ -163,16 +172,8 @@ export class StudioComponent implements OnInit {
         this.dialogForm.get('type')?.setErrors({ backend: errorMessage });
       } else {
         // Handle unexpected errors
-        alert('An unexpected error occurred: ' + errorMessage);
+        this.errorNotifier.error(errorMessage);
       }
-    }
-  }
-
-  deleteStudio(id: number): void {
-    if (confirm('Are you sure you want to delete this studio?')) {
-      this.studioService.deleteStudio(id).subscribe(() => {
-        this.loadStudios();
-      });
     }
   }
 
@@ -193,6 +194,7 @@ export class StudioComponent implements OnInit {
         next: () => {
           this.loadStudios();
           this.closeDeleteDialog();
+          this.errorNotifier.success('Studio deleted successfully');
         },
         error: (error) => {
           this.errorNotifier.show(error);

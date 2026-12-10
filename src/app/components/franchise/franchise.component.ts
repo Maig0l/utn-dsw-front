@@ -189,11 +189,16 @@ export class FranchiseComponent implements OnInit {
     const finish = () => {
       this.loadFranchises();
       this.closeDialog();
+      this.notifySaved();
     };
 
     const calls = [
-      ...toLink.map((gameId) => this.franchiseService.linkGame(franchiseId, gameId)),
-      ...toUnlink.map((gameId) => this.franchiseService.unlinkGame(franchiseId, gameId)),
+      ...toLink.map((gameId) =>
+        this.franchiseService.linkGame(franchiseId, gameId),
+      ),
+      ...toUnlink.map((gameId) =>
+        this.franchiseService.unlinkGame(franchiseId, gameId),
+      ),
     ];
 
     if (calls.length === 0) {
@@ -207,6 +212,13 @@ export class FranchiseComponent implements OnInit {
     });
   }
 
+  // Aviso al guardar desde el diálogo de alta o edición
+  private notifySaved(): void {
+    this.errorNotifier.success(
+      `Franchise ${this.dialogMode === 'add' ? 'created' : 'updated'} successfully`,
+    );
+  }
+
   handleBackendError(errorResponse: { error: { message: string } }): void {
     if (errorResponse.error && errorResponse.error.message) {
       const errorMessage = errorResponse.error.message;
@@ -218,14 +230,15 @@ export class FranchiseComponent implements OnInit {
       } else if (errorMessage.toLowerCase().includes('game')) {
         this.dialogForm.get('games')?.setErrors({ backend: errorMessage });
       } else {
-        alert('An unexpected error occurred: ' + errorMessage);
+        this.errorNotifier.error(errorMessage);
       }
     }
   }
 
   openDeleteDialog(id: number): void {
     this.franchiseIdToDelete = id;
-    this.franchiseToDelete = this.franchises.find((f) => f.id === id)?.name || '';
+    this.franchiseToDelete =
+      this.franchises.find((f) => f.id === id)?.name || '';
     this.dialog.open(this.deleteDialogTemplate);
   }
 
@@ -242,6 +255,7 @@ export class FranchiseComponent implements OnInit {
           next: () => {
             this.loadFranchises();
             this.closeDeleteDialog();
+            this.errorNotifier.success('Franchise deleted successfully');
           },
           error: (error) => {
             this.errorNotifier.show(error);

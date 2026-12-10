@@ -15,10 +15,6 @@
     </mat-form-field>
   </div>
 
-  @if (errorMessage) {
-    <p class="error-message">{{ errorMessage }}</p>
-  }
-
   <!-- User Table -->
   <table mat-table [dataSource]="paginatedUsers" class="mat-elevation-z8">
     <!-- ID Column -->
@@ -55,7 +51,7 @@
           mat-icon-button
           color="primary"
           [disabled]="isSelf(user)"
-          [title]="user.is_admin ? 'Remove admin role' : 'Make admin'"
+          [matTooltip]="user.is_admin ? 'Remove admin role' : 'Make admin'"
           (click)="toggleAdmin(user)"
         >
           <mat-icon>{{
@@ -66,7 +62,7 @@
           mat-icon-button
           color="warn"
           [disabled]="isSelf(user)"
-          title="Delete user"
+          matTooltip="Delete user"
           (click)="openDeleteDialog(user)"
         >
           <mat-icon>delete</mat-icon>

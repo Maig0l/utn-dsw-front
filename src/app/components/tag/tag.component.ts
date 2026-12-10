@@ -124,6 +124,7 @@ export class TagComponent implements OnInit {
         next: () => {
           this.loadTags();
           this.closeDialog();
+          this.notifySaved();
         },
         error: (errorResponse) => {
           this.handleBackendError(errorResponse);
@@ -136,12 +137,20 @@ export class TagComponent implements OnInit {
           next: () => {
             this.loadTags();
             this.closeDialog();
+            this.notifySaved();
           },
           error: (errorResponse) => {
             this.handleBackendError(errorResponse);
           },
         });
     }
+  }
+
+  // Aviso al guardar desde el diálogo de alta o edición
+  private notifySaved(): void {
+    this.errorNotifier.success(
+      `Tag ${this.dialogMode === 'add' ? 'created' : 'updated'} successfully`,
+    );
   }
 
   handleBackendError(errorResponse: { error: { message: string } }): void {
@@ -157,7 +166,7 @@ export class TagComponent implements OnInit {
           .get('description')
           ?.setErrors({ backend: errorMessage });
       } else {
-        alert('An unexpected error occurred: ' + errorMessage);
+        this.errorNotifier.error(errorMessage);
       }
     }
   }
@@ -179,6 +188,7 @@ export class TagComponent implements OnInit {
         next: () => {
           this.loadTags();
           this.closeDeleteDialog();
+          this.errorNotifier.success('Tag deleted successfully');
         },
         error: (error) => {
           this.errorNotifier.show(error);

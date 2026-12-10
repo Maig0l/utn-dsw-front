@@ -13,7 +13,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
-import { MatDividerModule } from '@angular/material/divider';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { Playlist } from '../../model/playlist.model';
 import { Game } from '../../model/game.model';
@@ -21,10 +20,11 @@ import { User } from '../../model/user.model';
 import { UserService } from '../../services/user.service';
 import { LoginService } from '../../services/auth/login.service';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { debounceTime, map, Observable, switchMap } from 'rxjs';
+import { debounceTime, map, Observable, of, switchMap } from 'rxjs';
 import { GameService } from '../../services/game.service';
 import { MatChipsModule } from '@angular/material/chips';
 import { ErrorNotifierService } from '../../services/error-notifier.service';
+import { linkToStaticResource } from '../../../utils/linkToStaticResource';
 
 @Component({
   selector: 'app-playlist',
@@ -33,7 +33,6 @@ import { ErrorNotifierService } from '../../services/error-notifier.service';
     ReactiveFormsModule,
     CommonModule,
     MatIconModule,
-    MatDividerModule,
     MatFormFieldModule,
     MatButtonModule,
     MatInputModule,
@@ -51,11 +50,8 @@ import { ErrorNotifierService } from '../../services/error-notifier.service';
     LoginService,
   ],
   templateUrl: './playlist.component.html',
-  // Comparte los estilos del formulario con la edición de playlists
-  styleUrls: [
-    '../playlist-edit/playlist-edit.component.css',
-    './playlist.component.css',
-  ],
+  // Usa los mismos estilos que la edición de playlists, para que las dos pantallas se vean iguales
+  styleUrl: '../playlist-edit/playlist-edit.component.css',
 })
 export class PlaylistComponent implements OnInit {
   constructor(
@@ -77,8 +73,9 @@ export class PlaylistComponent implements OnInit {
 
   private _filter(value: string): Observable<Game[]> {
     const filterValue = value.toLowerCase();
+    // Con el buscador vacío no se muestran opciones (si no, queda la lista anterior con juegos ya elegidos)
     if (filterValue === '') {
-      return new Observable<Game[]>();
+      return of([]);
     }
     return this.gameService.findGamesByTitle(filterValue).pipe(
       map((data: Game[]) => {
@@ -97,6 +94,8 @@ export class PlaylistComponent implements OnInit {
   gameSelected: Game[] = [];
   addGame(game: Game) {
     if (this.gameSelected.some((selected) => selected.id === game.id)) {
+      // Mismo aviso que en la edición de playlists
+      this.errorNotifier.error(`"${game.title}" is already in the playlist`);
       return;
     }
     this.gameSelected.push(game);
@@ -109,7 +108,7 @@ export class PlaylistComponent implements OnInit {
 
   ngOnInit(): void {
     this.filteredOptions = this.myControl.valueChanges.pipe(
-      debounceTime(1500),
+      debounceTime(300),
       switchMap((value) => this._filter(value || '')),
     );
     this.getUser();
@@ -144,6 +143,8 @@ export class PlaylistComponent implements OnInit {
         next: (responsePlaylist) => {
           this.playlist = responsePlaylist;
           this.playlistCreated = true;
+          // Mismo aviso que al editar una playlist
+          this.errorNotifier.success('Playlist created successfully');
         },
         error: (error) => this.errorNotifier.show(error),
       });
@@ -168,4 +169,6 @@ export class PlaylistComponent implements OnInit {
       this.router.navigate(['/login']);
     }
   }
+
+  protected readonly linkToStaticResource = linkToStaticResource;
 }

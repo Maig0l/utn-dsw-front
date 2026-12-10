@@ -90,6 +90,23 @@
 .edit-playlist-btn mat-icon {
   font-size: 20px;
 }
+
+/* Botón de borrar playlist: mismo tamaño que el de editar, rojo al pasar el mouse */
+.delete-playlist-btn {
+  color: #e5e5e5;
+  opacity: 0.8;
+  transition: all 0.2s ease;
+}
+
+.delete-playlist-btn:hover {
+  color: #f44336;
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.delete-playlist-btn mat-icon {
+  font-size: 20px;
+}
 .playlist-card-desc {
   font-size: 0.98em;
   color: #b0c4de;

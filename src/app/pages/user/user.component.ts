@@ -22,61 +22,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatRippleModule } from '@angular/material/core';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { environment } from '../../../environments/environment';
 import { LoginService } from '../../services/auth/login.service';
 import { ReviewService } from '../../services/review.service';
 import { ReviewCardComponent } from '../../components/review-card/review-card.component';
 import { linkToStaticResource } from '../../../utils/linkToStaticResource';
-
-@Component({
-  selector: 'app-delete-user-dialog',
-  standalone: true,
-  template: `
-    <h2 mat-dialog-title>⚠️ Delete User</h2>
-    <mat-dialog-content>
-      <p>
-        <strong
-          >Are you absolutely sure you want to delete your account?</strong
-        >
-      </p>
-      <p>This action will:</p>
-      <ul>
-        <li>Be <strong>permanent</strong> and irreversible</li>
-        <li>Delete all your data</li>
-        <li>Delete all your reviews</li>
-        <li>Delete all your playlists</li>
-      </ul>
-      <p>You will not be able to recover your account after this action.</p>
-    </mat-dialog-content>
-    <mat-dialog-actions align="end">
-      <button mat-button mat-dialog-close>Cancel</button>
-      <button mat-raised-button color="warn" [mat-dialog-close]="true">
-        Yes, delete my account
-      </button>
-    </mat-dialog-actions>
-  `,
-  styles: [
-    `
-      h2 {
-        color: #f44336;
-      }
-      mat-dialog-content {
-        font-size: 16px;
-      }
-      ul {
-        margin: 16px 0;
-        padding-left: 20px;
-      }
-      li {
-        margin: 8px 0;
-      }
-    `,
-  ],
-  imports: [MatDialogModule, MatButtonModule],
-})
-export class DeleteUserDialogComponent {}
+import { ErrorNotifierService } from '../../services/error-notifier.service';
+import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-user',
@@ -153,7 +106,7 @@ export class UserComponent implements OnInit {
     private activatedRoute: ActivatedRoute,
     private loginService: LoginService,
     private dialog: MatDialog,
-    private snackBar: MatSnackBar,
+    private errorNotifier: ErrorNotifierService,
   ) {}
 
   ngOnInit() {
@@ -213,56 +166,33 @@ export class UserComponent implements OnInit {
 
   deleteUser() {
     if (!this.user) {
-      this.snackBar.open('Error: User not found', 'Close', {
-        duration: 3000,
-        horizontalPosition: 'center',
-        verticalPosition: 'top',
-      });
+      this.errorNotifier.error('User not found');
       return;
     }
 
     // Verificación adicional de seguridad: solo el propio usuario puede eliminar su cuenta
     if (!this.loginService.isLoggedIn()) {
-      this.snackBar.open(
-        'Error: Must be logged in to delete account',
-        'Close',
-        {
-          duration: 3000,
-          horizontalPosition: 'center',
-          verticalPosition: 'top',
-        },
-      );
+      this.errorNotifier.error('Must be logged in to delete account');
       return;
     }
 
     const currentUser = this.loginService.currentUserData;
     if (currentUser.id !== this.user.id) {
-      this.snackBar.open(
-        'Error: You can only delete your own account',
-        'Close',
-        {
-          duration: 3000,
-          horizontalPosition: 'center',
-          verticalPosition: 'top',
-        },
-      );
+      this.errorNotifier.error('You can only delete your own account');
       return;
     }
 
-    const dialogRef = this.dialog.open(DeleteUserDialogComponent, {
-      width: '500px',
-      disableClose: true,
-    });
-
-    dialogRef.afterClosed().subscribe((confirmed: boolean) => {
+    // Mismo diálogo de confirmación que el resto del sistema
+    ConfirmDialogComponent.open(this.dialog, {
+      title: 'Delete your account',
+      message:
+        'This will permanently delete your account, your reviews and your playlists. This action cannot be undone.',
+      confirmText: 'Delete my account',
+    }).subscribe((confirmed) => {
       if (confirmed && this.user) {
         this.userService.deleteOwnAccount().subscribe({
           next: () => {
-            this.snackBar.open('User deleted successfully', 'Close', {
-              duration: 3000,
-              horizontalPosition: 'center',
-              verticalPosition: 'top',
-            });
+            this.errorNotifier.success('User deleted successfully');
             // Cerrar sesión y redirigir al home
             this.loginService.logout();
             this.router.navigate(['/']);
@@ -279,11 +209,7 @@ export class UserComponent implements OnInit {
                 'You do not have permission to delete this account.';
             }
 
-            this.snackBar.open(errorMessage, 'Close', {
-              duration: 3000,
-              horizontalPosition: 'center',
-              verticalPosition: 'top',
-            });
+            this.errorNotifier.error(errorMessage);
           },
         });
       }
@@ -324,20 +250,34 @@ export class UserComponent implements OnInit {
   goToEditPlaylist(playlistId: number): void {
     // Verificar que el usuario puede editar (es el propietario)
     if (!this.canEditProfile) {
-      this.snackBar.open(
+      this.errorNotifier.error(
         'You do not have permission to edit this playlist',
-        'Close',
-        {
-          duration: 3000,
-          horizontalPosition: 'center',
-          verticalPosition: 'top',
-        },
       );
       return;
     }
 
     // Navegar al componente de edición de playlist
     this.router.navigate(['/playlist', playlistId]);
+  }
+
+  // Solo el dueño puede borrar sus playlists (el back también lo controla)
+  deletePlaylist(playlist: Playlist): void {
+    if (!this.canEditProfile) return;
+    ConfirmDialogComponent.open(this.dialog, {
+      title: `Delete Playlist "${playlist.name}"`,
+      message:
+        'Are you sure you want to delete this playlist? This action cannot be undone.',
+    }).subscribe((confirmed) => {
+      if (!confirmed) return;
+      this.playlistService.deletePlaylist(playlist.id).subscribe({
+        next: () => {
+          this.expandedPlaylistId = null;
+          this.playlists = this.playlists.filter((p) => p.id !== playlist.id);
+          this.errorNotifier.success('Playlist deleted successfully');
+        },
+        error: (error) => this.errorNotifier.show(error),
+      });
+    });
   }
 
   private checkEditPermission(profileNick: string): void {

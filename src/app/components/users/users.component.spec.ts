@@ -6,6 +6,7 @@ import { UsersComponent } from './users.component';
 import { User } from '../../model/user.model';
 import { LoginService } from '../../services/auth/login.service';
 import { UserService } from '../../services/user.service';
+import { ErrorNotifierService } from '../../services/error-notifier.service';
 
 function makeUser(id: number, nick: string, is_admin: boolean): User {
   return {
@@ -28,11 +29,14 @@ describe('UsersComponent', () => {
     changeRole: jest.Mock;
     deleteUser: jest.Mock;
   };
+  // Los avisos se simulan: el snackbar real necesita animaciones que jsdom no tiene
+  let notifier: { show: jest.Mock; error: jest.Mock; success: jest.Mock };
 
   const admin = makeUser(1, 'admin', true);
   const luciano = makeUser(2, 'luciano', false);
 
   beforeEach(async () => {
+    notifier = { show: jest.fn(), error: jest.fn(), success: jest.fn() };
     userService = {
       getAllUsers: jest.fn().mockReturnValue(of([admin, luciano])),
       changeRole: jest.fn().mockReturnValue(of(luciano)),
@@ -43,6 +47,7 @@ describe('UsersComponent', () => {
       imports: [UsersComponent, BrowserAnimationsModule],
       providers: [
         { provide: UserService, useValue: userService },
+        { provide: ErrorNotifierService, useValue: notifier },
         // El admin logueado es el usuario 1
         { provide: LoginService, useValue: { currentUserData: admin } },
       ],
@@ -98,6 +103,8 @@ describe('UsersComponent', () => {
 
     component.toggleAdmin(luciano);
 
-    expect(component.errorMessage).toBe('You cannot change your own role');
+    expect(notifier.show).toHaveBeenCalledWith({
+      error: { message: 'You cannot change your own role' },
+    });
   });
 });

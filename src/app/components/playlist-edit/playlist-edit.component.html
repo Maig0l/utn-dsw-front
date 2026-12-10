@@ -1,5 +1,5 @@
 <section>
-  <h1>Update playlist id: {{ id }}</h1>
+  <h1>Update playlist</h1>
 
   <form [formGroup]="playlistForm" (submit)="updatePlaylist()">
     <mat-form-field>
@@ -53,7 +53,7 @@
         class="playlist-edit-autocomplete"
       >
         @for (option of filteredOptions | async; track option.id) {
-          <mat-option [value]="option.title" (click)="addGame(option)">
+          <mat-option [value]="" (click)="addGame(option)">
             <div class="option-content">
               <img
                 class="option-portrait"

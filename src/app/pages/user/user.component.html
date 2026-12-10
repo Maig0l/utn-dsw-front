@@ -151,6 +151,17 @@
                     >
                       <mat-icon>edit</mat-icon>
                     </button>
+                    <button
+                      mat-icon-button
+                      class="delete-playlist-btn"
+                      aria-label="Delete playlist"
+                      (click)="
+                        deletePlaylist(playlist); $event.stopPropagation()
+                      "
+                      matTooltip="Delete playlist"
+                    >
+                      <mat-icon>delete</mat-icon>
+                    </button>
                   }
                 </h2>
                 <p class="playlist-description">{{ playlist.description }}</p>

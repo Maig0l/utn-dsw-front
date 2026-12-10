@@ -19,11 +19,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatChipsModule } from '@angular/material/chips';
+import { MatDialog } from '@angular/material/dialog';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { LoginService } from '../../services/auth/login.service';
 import { ReviewCardGameComponent } from '../../components/review-card-game/review-card-game.component';
 import { linkToStaticResource } from '../../../utils/linkToStaticResource';
 import { ErrorNotifierService } from '../../services/error-notifier.service';
+import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-game-details',
@@ -34,6 +37,7 @@ import { ErrorNotifierService } from '../../services/error-notifier.service';
     MatButtonModule,
     MatMenuModule,
     MatChipsModule,
+    MatTooltipModule,
     RouterModule,
     ReviewFormComponent,
     ReviewCardGameComponent,
@@ -50,6 +54,7 @@ export class GameDetailsComponent implements OnInit, OnDestroy {
     private reviewService: ReviewService,
     private router: Router,
     private loginService: LoginService,
+    private dialog: MatDialog,
   ) {}
 
   sessionType = false; //logged in or not
@@ -163,18 +168,17 @@ export class GameDetailsComponent implements OnInit, OnDestroy {
     }
   }
 
+  // Confirmación antes de borrar el juego (mismo diálogo que el resto del sistema)
   openModal() {
-    const deleteModal = document.getElementById(
-      'deleteModal',
-    ) as HTMLDialogElement;
-    deleteModal.showModal();
-  }
-
-  closeModal() {
-    const deleteModal = document.getElementById(
-      'deleteModal',
-    ) as HTMLDialogElement;
-    deleteModal.close();
+    ConfirmDialogComponent.open(this.dialog, {
+      title: `Delete Game "${this.game?.title ?? ''}"`,
+      message:
+        'Are you sure you want to delete this game? This action cannot be undone.',
+    }).subscribe((confirmed) => {
+      if (confirmed) {
+        this.deleteGame();
+      }
+    });
   }
 
   getGameBanner() {
@@ -188,7 +192,10 @@ export class GameDetailsComponent implements OnInit, OnDestroy {
   // DELETE GAME ( TODO: maybe inside edit game??)
   deleteGame() {
     this.gameService.deleteGame(this.gameId ?? 0).subscribe({
-      next: () => this.router.navigate(['/homepage']),
+      next: () => {
+        this.errorNotifier.success('Game deleted successfully');
+        this.router.navigate(['/homepage']);
+      },
       error: (error) => this.errorNotifier.show(error),
     });
   }
@@ -208,14 +215,9 @@ export class GameDetailsComponent implements OnInit, OnDestroy {
   }
 
   reloadReviews(success: boolean) {
-    const msg = success
-      ? 'Review sent successfully'
-      : 'Something failed. Have you selected a score?';
-
-    alert(msg);
-
-    // Recargar juego y reviews si fue exitoso para actualizar el estado
+    // Si falló, el formulario ya mostró el motivo
     if (success) {
+      this.errorNotifier.success('Review sent successfully');
       this.refreshGameAndReviews();
     }
   }
@@ -223,28 +225,24 @@ export class GameDetailsComponent implements OnInit, OnDestroy {
   // Eliminar la review del usuario actual
   deleteUserReview() {
     if (!this.currentUserReview) return;
+    const reviewId = this.currentUserReview.id;
 
-    const confirmDelete = confirm(
-      'Are you sure you want to delete your review? This action cannot be undone.',
-    );
-
-    if (confirmDelete) {
+    ConfirmDialogComponent.open(this.dialog, {
+      title: 'Delete review',
+      message:
+        'Are you sure you want to delete your review? This action cannot be undone.',
+    }).subscribe((confirmed) => {
+      if (!confirmed) return;
       this.reviewService
-        .deleteReview(
-          this.loginService.currentUserToken,
-          this.currentUserReview.id,
-        )
+        .deleteReview(this.loginService.currentUserToken, reviewId)
         .subscribe({
           next: () => {
-            alert('Review deleted successfully!');
+            this.errorNotifier.success('Review deleted successfully');
             this.refreshGameAndReviews(); // Actualizar tanto el juego como las reviews
           },
-          error: (error) => {
-            console.error('Error deleting review:', error);
-            alert('Failed to delete review. Please try again.');
-          },
+          error: (error) => this.errorNotifier.show(error),
         });
-    }
+    });
   }
 
   // Iniciar edición de la review del usuario
@@ -262,7 +260,7 @@ export class GameDetailsComponent implements OnInit, OnDestroy {
     if (success) {
       this.isEditingUserReview = false;
       this.refreshGameAndReviews(); // Actualizar tanto el juego como las reviews
-      alert('Review updated successfully!');
+      this.errorNotifier.success('Review updated successfully');
     }
     // Si falló, el formulario ya mostró el motivo
   }

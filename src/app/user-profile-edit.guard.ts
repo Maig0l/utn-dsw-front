@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
 import { CanActivate, ActivatedRouteSnapshot, Router } from '@angular/router';
 import { LoginService } from './services/auth/login.service';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { ErrorNotifierService } from './services/error-notifier.service';
 
 @Injectable({ providedIn: 'root' })
 export class UserProfileEditGuard implements CanActivate {
   constructor(
     private authService: LoginService,
     private router: Router,
-    private snackBar: MatSnackBar,
+    private errorNotifier: ErrorNotifierService,
   ) {}
 
   /**
@@ -19,10 +19,7 @@ export class UserProfileEditGuard implements CanActivate {
     // Verificar si el usuario está logueado
     if (!this.authService.isLoggedIn()) {
       console.warn('User not logged in, redirecting to login');
-      this.snackBar.open('Log in to edit your profile', 'Close', {
-        duration: 5000,
-        panelClass: ['error-snackbar'],
-      });
+      this.errorNotifier.error('Log in to edit your profile');
       this.router.navigate(['/log-in']);
       return false;
     }
@@ -43,10 +40,7 @@ export class UserProfileEditGuard implements CanActivate {
       console.warn(
         `User ${currentUser.nick} attempted to edit profile of ${profileNickToEdit}`,
       );
-      this.snackBar.open('You can only edit your own profile', 'Close', {
-        duration: 5000,
-        panelClass: ['error-snackbar'],
-      });
+      this.errorNotifier.error('You can only edit your own profile');
       // Redirigir al perfil del usuario logueado
       this.router.navigate(['/user', currentUser.nick]);
       return false;

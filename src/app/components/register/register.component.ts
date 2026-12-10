@@ -104,7 +104,6 @@ export class RegisterComponent {
         });
     } else {
       this.registerForm.markAllAsTouched();
-      alert('Form is invalid');
     }
   }
 }

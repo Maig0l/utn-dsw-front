@@ -1,9 +1,5 @@
 import { Component } from '@angular/core';
-import {
-  FormBuilder,
-  Validators,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { LoginService } from '../../services/auth/login.service';
@@ -56,7 +52,6 @@ export class LoginComponent {
   login() {
     if (!this.loginForm.valid) {
       this.loginForm.markAllAsTouched();
-      alert('Form is invalid');
       return;
     }
 

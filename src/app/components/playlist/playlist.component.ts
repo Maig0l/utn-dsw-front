@@ -23,6 +23,7 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { debounceTime, map, Observable, switchMap } from 'rxjs';
 import { GameService } from '../../services/game.service';
 import { MatChipsModule } from '@angular/material/chips';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { ErrorNotifierService } from '../../services/error-notifier.service';
 import { linkToStaticResource } from '../../../utils/linkToStaticResource';
 
@@ -61,6 +62,7 @@ export class PlaylistComponent implements OnInit {
     private router: Router,
     private userService: UserService,
     private loginService: LoginService,
+    private snackBar: MatSnackBar,
   ) {}
 
   // Autocomplete
@@ -140,6 +142,12 @@ export class PlaylistComponent implements OnInit {
         next: (responsePlaylist) => {
           this.playlist = responsePlaylist;
           this.playlistCreated = true;
+          // Mismo aviso que al editar una playlist
+          this.snackBar.open('Playlist created successfully', 'Close', {
+            duration: 3000,
+            horizontalPosition: 'center',
+            verticalPosition: 'top',
+          });
         },
         error: (error) => this.errorNotifier.show(error),
       });

@@ -13,7 +13,7 @@ import { PlaylistService } from '../../services/playlist.service';
 import { Playlist } from '../../model/playlist.model';
 import { GameService } from '../../services/game.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { debounceTime, map, Observable, switchMap } from 'rxjs';
+import { debounceTime, map, Observable, of, switchMap } from 'rxjs';
 import { Game } from '../../model/game.model';
 import { User } from '../../model/user.model';
 import { UserService } from '../../services/user.service';
@@ -58,8 +58,9 @@ export class PlaylistEditComponent implements OnInit {
 
   private _filter(value: string): Observable<Game[]> {
     const filterValue = value.toLowerCase();
+    // Con el buscador vacío no se muestran opciones (si no, queda la lista anterior con juegos ya elegidos)
     if (filterValue === '') {
-      return new Observable<Game[]>();
+      return of([]);
     }
     return this.gameService.findGamesByTitle(filterValue).pipe(
       map((data: Game[]) => {
@@ -175,7 +176,7 @@ export class PlaylistEditComponent implements OnInit {
     });
 
     this.filteredOptions = this.myControl.valueChanges.pipe(
-      debounceTime(1500),
+      debounceTime(300),
       switchMap((value) => this._filter(value || '')),
     );
   }

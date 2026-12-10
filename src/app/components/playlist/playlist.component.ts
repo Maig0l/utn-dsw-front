@@ -20,7 +20,7 @@ import { User } from '../../model/user.model';
 import { UserService } from '../../services/user.service';
 import { LoginService } from '../../services/auth/login.service';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { debounceTime, map, Observable, switchMap } from 'rxjs';
+import { debounceTime, map, Observable, of, switchMap } from 'rxjs';
 import { GameService } from '../../services/game.service';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -75,8 +75,9 @@ export class PlaylistComponent implements OnInit {
 
   private _filter(value: string): Observable<Game[]> {
     const filterValue = value.toLowerCase();
+    // Con el buscador vacío no se muestran opciones (si no, queda la lista anterior con juegos ya elegidos)
     if (filterValue === '') {
-      return new Observable<Game[]>();
+      return of([]);
     }
     return this.gameService.findGamesByTitle(filterValue).pipe(
       map((data: Game[]) => {
@@ -95,6 +96,16 @@ export class PlaylistComponent implements OnInit {
   gameSelected: Game[] = [];
   addGame(game: Game) {
     if (this.gameSelected.some((selected) => selected.id === game.id)) {
+      // Mismo aviso que en la edición de playlists
+      this.snackBar.open(
+        `"${game.title}" is already in the playlist`,
+        'Close',
+        {
+          duration: 2000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top',
+        },
+      );
       return;
     }
     this.gameSelected.push(game);
@@ -107,7 +118,7 @@ export class PlaylistComponent implements OnInit {
 
   ngOnInit(): void {
     this.filteredOptions = this.myControl.valueChanges.pipe(
-      debounceTime(1500),
+      debounceTime(300),
       switchMap((value) => this._filter(value || '')),
     );
     this.getUser();

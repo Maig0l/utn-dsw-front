@@ -260,6 +260,26 @@ export class UserComponent implements OnInit {
     this.router.navigate(['/playlist', playlistId]);
   }
 
+  // Solo el dueño puede borrar sus playlists (el back también lo controla)
+  deletePlaylist(playlist: Playlist): void {
+    if (!this.canEditProfile) return;
+    ConfirmDialogComponent.open(this.dialog, {
+      title: `Delete Playlist "${playlist.name}"`,
+      message:
+        'Are you sure you want to delete this playlist? This action cannot be undone.',
+    }).subscribe((confirmed) => {
+      if (!confirmed) return;
+      this.playlistService.deletePlaylist(playlist.id).subscribe({
+        next: () => {
+          this.expandedPlaylistId = null;
+          this.playlists = this.playlists.filter((p) => p.id !== playlist.id);
+          this.errorNotifier.success('Playlist deleted successfully');
+        },
+        error: (error) => this.errorNotifier.show(error),
+      });
+    });
+  }
+
   private checkEditPermission(profileNick: string): void {
     // Verificar si el usuario está logueado y si coincide con el perfil mostrado
     this.canEditProfile =

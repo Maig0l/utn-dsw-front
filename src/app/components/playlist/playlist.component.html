@@ -24,8 +24,13 @@
     <div class="games-section">
       <h3>Selected Games:</h3>
       <mat-chip-set aria-label="Selected games">
-        @for (game of gameSelected; track game) {
+        @for (game of gameSelected; track game.id) {
           <mat-chip (removed)="remove(game)">
+            <img
+              class="chip-portrait"
+              [src]="linkToStaticResource(game.portrait)"
+              alt="{{ game.title }}"
+            />
             {{ game.title }}
             <button matChipRemove [attr.aria-label]="'remove ' + game.title">
               <mat-icon>cancel</mat-icon>
@@ -47,9 +52,16 @@
         #auto="matAutocomplete"
         class="playlist-edit-autocomplete"
       >
-        @for (option of filteredOptions | async; track option) {
+        @for (option of filteredOptions | async; track option.id) {
           <mat-option [value]="" (click)="addGame(option)">
-            <span class="option-title">{{ option.title }}</span>
+            <div class="option-content">
+              <img
+                class="option-portrait"
+                [src]="linkToStaticResource(option.portrait)"
+                alt="{{ option.title }}"
+              />
+              <span class="option-title">{{ option.title }}</span>
+            </div>
           </mat-option>
         }
       </mat-autocomplete>
@@ -65,12 +77,10 @@
         <mat-icon>person</mat-icon>
         Go to profile
       </button>
-      <mat-divider vertical></mat-divider>
       <button mat-raised-button color="primary" (click)="goToHomepage()">
         <mat-icon>home</mat-icon>
         Go to homepage
       </button>
-      <mat-divider vertical></mat-divider>
       <button mat-raised-button color="primary" (click)="addNewPlaylist()">
         <mat-icon>add</mat-icon>
         Add new playlist

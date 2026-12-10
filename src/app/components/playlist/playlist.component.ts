@@ -23,7 +23,6 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { debounceTime, map, Observable, of, switchMap } from 'rxjs';
 import { GameService } from '../../services/game.service';
 import { MatChipsModule } from '@angular/material/chips';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { ErrorNotifierService } from '../../services/error-notifier.service';
 import { linkToStaticResource } from '../../../utils/linkToStaticResource';
 
@@ -62,7 +61,6 @@ export class PlaylistComponent implements OnInit {
     private router: Router,
     private userService: UserService,
     private loginService: LoginService,
-    private snackBar: MatSnackBar,
   ) {}
 
   // Autocomplete
@@ -97,15 +95,7 @@ export class PlaylistComponent implements OnInit {
   addGame(game: Game) {
     if (this.gameSelected.some((selected) => selected.id === game.id)) {
       // Mismo aviso que en la edición de playlists
-      this.snackBar.open(
-        `"${game.title}" is already in the playlist`,
-        'Close',
-        {
-          duration: 2000,
-          horizontalPosition: 'center',
-          verticalPosition: 'top',
-        },
-      );
+      this.errorNotifier.error(`"${game.title}" is already in the playlist`);
       return;
     }
     this.gameSelected.push(game);
@@ -154,11 +144,7 @@ export class PlaylistComponent implements OnInit {
           this.playlist = responsePlaylist;
           this.playlistCreated = true;
           // Mismo aviso que al editar una playlist
-          this.snackBar.open('Playlist created successfully', 'Close', {
-            duration: 3000,
-            horizontalPosition: 'center',
-            verticalPosition: 'top',
-          });
+          this.errorNotifier.success('Playlist created successfully');
         },
         error: (error) => this.errorNotifier.show(error),
       });

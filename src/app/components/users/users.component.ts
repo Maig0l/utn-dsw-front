@@ -8,9 +8,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { User } from '../../model/user.model';
 import { LoginService } from '../../services/auth/login.service';
 import { UserService } from '../../services/user.service';
+import { ErrorNotifierService } from '../../services/error-notifier.service';
 
 // Pantalla de administración de usuarios (sólo ADMIN): listar, dar/quitar ADMIN y dar de baja
 @Component({
@@ -25,6 +27,7 @@ import { UserService } from '../../services/user.service';
     MatButtonModule,
     MatIconModule,
     MatTableModule,
+    MatTooltipModule,
   ],
   providers: [MatDialog],
   templateUrl: './users.component.html',
@@ -41,7 +44,6 @@ export class UsersComponent implements OnInit {
 
   // Id del admin logueado: no puede cambiarse el rol ni borrarse a sí mismo
   currentUserId: number;
-  errorMessage = '';
 
   @ViewChild('deleteDialogTemplate')
   deleteDialogTemplate!: TemplateRef<unknown>;
@@ -51,6 +53,7 @@ export class UsersComponent implements OnInit {
     private userService: UserService,
     private loginService: LoginService,
     private dialog: MatDialog,
+    private errorNotifier: ErrorNotifierService,
   ) {
     this.currentUserId = this.loginService.currentUserData.id;
   }
@@ -98,9 +101,15 @@ export class UsersComponent implements OnInit {
   }
 
   toggleAdmin(user: User): void {
-    this.errorMessage = '';
     this.userService.changeRole(user.id, !user.is_admin).subscribe({
-      next: () => this.loadUsers(),
+      next: () => {
+        this.loadUsers();
+        this.errorNotifier.success(
+          user.is_admin
+            ? `${user.nick} is no longer an admin`
+            : `${user.nick} is now an admin`,
+        );
+      },
       error: (e) => this.showError(e),
     });
   }
@@ -117,11 +126,11 @@ export class UsersComponent implements OnInit {
 
   confirmDeleteUser(): void {
     if (this.userToDelete === null) return;
-    this.errorMessage = '';
     this.userService.deleteUser(this.userToDelete.id).subscribe({
       next: () => {
         this.loadUsers();
         this.closeDeleteDialog();
+        this.errorNotifier.success('User deleted successfully');
       },
       error: (e) => {
         this.showError(e);
@@ -130,9 +139,8 @@ export class UsersComponent implements OnInit {
     });
   }
 
-  // El back responde {message}: se muestra ese mensaje
+  // El back responde {message}: se muestra en el aviso común
   private showError(errorResponse: { error?: { message?: string } }): void {
-    this.errorMessage =
-      errorResponse.error?.message ?? 'Unexpected error, try again';
+    this.errorNotifier.show(errorResponse);
   }
 }

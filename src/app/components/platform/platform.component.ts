@@ -150,6 +150,7 @@ export class PlatformComponent implements OnInit {
         next: () => {
           this.loadPlatforms();
           this.closeDeleteDialog();
+          this.errorNotifier.success('Platform deleted successfully');
         },
         error: (error) => {
           this.errorNotifier.show(error);
@@ -196,6 +197,7 @@ export class PlatformComponent implements OnInit {
                 next: () => {
                   this.loadPlatforms();
                   this.closeDialog();
+                  this.notifySaved();
                 },
                 error: (errorResponse) => {
                   this.handleBackendError(errorResponse);
@@ -214,6 +216,7 @@ export class PlatformComponent implements OnInit {
             next: () => {
               this.loadPlatforms();
               this.closeDialog();
+              this.notifySaved();
             },
             error: (errorResponse) => {
               this.handleBackendError(errorResponse);
@@ -238,6 +241,7 @@ export class PlatformComponent implements OnInit {
                   next: () => {
                     this.loadPlatforms();
                     this.closeDialog();
+                    this.notifySaved();
                   },
                   error: (errorResponse) => {
                     this.handleBackendError(errorResponse);
@@ -260,6 +264,7 @@ export class PlatformComponent implements OnInit {
             next: () => {
               this.loadPlatforms();
               this.closeDialog();
+              this.notifySaved();
             },
             error: (errorResponse) => {
               this.handleBackendError(errorResponse);
@@ -267,6 +272,13 @@ export class PlatformComponent implements OnInit {
           });
       }
     }
+  }
+
+  // Aviso al guardar desde el diálogo de alta o edición
+  private notifySaved(): void {
+    this.errorNotifier.success(
+      `Platform ${this.dialogMode === 'add' ? 'created' : 'updated'} successfully`,
+    );
   }
 
   handleBackendError(errorResponse: { error?: { message?: unknown } }): void {
@@ -306,18 +318,10 @@ export class PlatformComponent implements OnInit {
       ) {
         this.dialogForm.get('img')?.setErrors({ backend: errorString });
       } else {
-        alert('An unexpected error occurred: ' + errorString);
+        this.errorNotifier.error(errorString);
       }
     } else {
-      alert('An unexpected error occurred');
-    }
-  }
-
-  deletePlatform(id: number): void {
-    if (confirm('Are you sure you want to delete this platform?')) {
-      this.platformService.deletePlatform(id).subscribe(() => {
-        this.loadPlatforms();
-      });
+      this.errorNotifier.error('Something went wrong, try again');
     }
   }
 }

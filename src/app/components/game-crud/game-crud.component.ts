@@ -138,6 +138,7 @@ export class GameCrudComponent implements OnInit {
           next: (createdGame) => {
             this.loadGames();
             this.closeDialog();
+            this.notifySaved();
             this.router.navigate(['/game', createdGame.id]);
           },
           error: (errorResponse) => {
@@ -164,6 +165,7 @@ export class GameCrudComponent implements OnInit {
           next: () => {
             this.loadGames();
             this.closeDialog();
+            this.notifySaved();
             this.router.navigate(['/edit-game', this.currentGameId]);
           },
           error: (errorResponse) => {
@@ -171,6 +173,13 @@ export class GameCrudComponent implements OnInit {
           },
         });
     }
+  }
+
+  // Aviso al guardar desde el diálogo de alta o edición
+  private notifySaved(): void {
+    this.errorNotifier.success(
+      `Game ${this.dialogMode === 'add' ? 'created' : 'updated'} successfully`,
+    );
   }
 
   handleBackendError(errorResponse: { error: { message: string } }): void {
@@ -182,16 +191,8 @@ export class GameCrudComponent implements OnInit {
       if (errorMessage.toLowerCase().includes('title')) {
         this.dialogForm.get('title')?.setErrors({ backend: errorMessage });
       } else {
-        alert('An unexpected error occurred: ' + errorMessage);
+        this.errorNotifier.error(errorMessage);
       }
-    }
-  }
-
-  deleteGame(id: number): void {
-    if (confirm('Are you sure you want to delete this game?')) {
-      this.gameService.deleteGame(id).subscribe(() => {
-        this.loadGames();
-      });
     }
   }
 
@@ -216,6 +217,7 @@ export class GameCrudComponent implements OnInit {
         next: () => {
           this.loadGames();
           this.closeDeleteDialog();
+          this.errorNotifier.success('Game deleted successfully');
         },
         error: (error) => {
           this.errorNotifier.show(error);

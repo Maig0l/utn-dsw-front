@@ -8,7 +8,6 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { PlaylistService } from '../../services/playlist.service';
 import { Playlist } from '../../model/playlist.model';
 import { GameService } from '../../services/game.service';
@@ -20,6 +19,7 @@ import { UserService } from '../../services/user.service';
 import { LoginService } from '../../services/auth/login.service';
 
 import { linkToStaticResource } from '../../../utils/linkToStaticResource';
+import { ErrorNotifierService } from '../../services/error-notifier.service';
 
 @Component({
   selector: 'app-playlist-edit',
@@ -46,7 +46,7 @@ export class PlaylistEditComponent implements OnInit {
     private route: ActivatedRoute,
     private userService: UserService,
     private loginService: LoginService,
-    private snackBar: MatSnackBar,
+    private errorNotifier: ErrorNotifierService,
   ) {}
 
   myControl = new FormControl('');
@@ -80,15 +80,7 @@ export class PlaylistEditComponent implements OnInit {
   addGame(game: Game) {
     // Verificar si el juego ya está seleccionado por ID
     if (this.gameSelected.some((selectedGame) => selectedGame.id === game.id)) {
-      this.snackBar.open(
-        `"${game.title}" is already in the playlist`,
-        'Close',
-        {
-          duration: 2000,
-          horizontalPosition: 'center',
-          verticalPosition: 'top',
-        },
-      );
+      this.errorNotifier.error(`"${game.title}" is already in the playlist`);
       return;
     }
     this.gameSelected.push(game);
@@ -118,11 +110,7 @@ export class PlaylistEditComponent implements OnInit {
   ngOnInit(): void {
     // Verificar si el usuario está logueado
     if (!this.loginService.isLoggedIn()) {
-      this.snackBar.open('You must be logged in to edit playlists', 'Close', {
-        duration: 3000,
-        horizontalPosition: 'center',
-        verticalPosition: 'top',
-      });
+      this.errorNotifier.error('You must be logged in to edit playlists');
       this.router.navigate(['/log-in']);
       return;
     }
@@ -135,14 +123,8 @@ export class PlaylistEditComponent implements OnInit {
         // Verificar si el usuario actual es el propietario de la playlist
         const currentUser = this.loginService.currentUserData;
         if (currentUser.id !== playlist.author.id) {
-          this.snackBar.open(
+          this.errorNotifier.error(
             'You do not have permission to edit this playlist',
-            'Close',
-            {
-              duration: 3000,
-              horizontalPosition: 'center',
-              verticalPosition: 'top',
-            },
           );
           this.router.navigate(['/user', currentUser.nick]);
           return;
@@ -166,11 +148,7 @@ export class PlaylistEditComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error loading playlist:', error);
-        this.snackBar.open('Error loading playlist', 'Close', {
-          duration: 3000,
-          horizontalPosition: 'center',
-          verticalPosition: 'top',
-        });
+        this.errorNotifier.error('Error loading playlist');
         this.router.navigate(['/homepage']);
       },
     });
@@ -197,23 +175,11 @@ export class PlaylistEditComponent implements OnInit {
         next: (responsePlaylist) => {
           this.playlist = responsePlaylist;
           this.playlistUpdated = true;
-          this.snackBar.open('Playlist updated successfully', 'Close', {
-            duration: 3000,
-            horizontalPosition: 'center',
-            verticalPosition: 'top',
-          });
+          this.errorNotifier.success('Playlist updated successfully');
         },
         error: (error) => {
           console.error('Error updating playlist:', error);
-          this.snackBar.open(
-            `Error updating playlist: ${error.error?.message || 'Unknown error'}`,
-            'Close',
-            {
-              duration: 5000,
-              horizontalPosition: 'center',
-              verticalPosition: 'top',
-            },
-          );
+          this.errorNotifier.show(error);
         },
       });
   }

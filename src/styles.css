@@ -43,18 +43,16 @@ body {
   font-family: Roboto, "Helvetica Neue", sans-serif;
 }
 
-/* Snackbar Styles */
-.error-snackbar {
-  background: #f44336 !important;
-  color: white !important;
-}
-
-.success-snackbar {
-  background: #4caf50 !important;
-  color: white !important;
-}
-
-.warning-snackbar {
-  background: #ff9800 !important;
-  color: white !important;
+/*
+ * Diálogo de confirmación (ConfirmDialogComponent): mismos colores que los
+ * diálogos de borrado de los ABMC. El panel se dibuja fuera del componente,
+ * por eso va en los estilos globales.
+ */
+.confirm-dialog-panel {
+  --mdc-dialog-container-color: #012b59;
+  --mdc-dialog-subhead-color: #e5e5e5;
+  --mdc-dialog-supporting-text-color: #e5e5e5;
+  --mdc-dialog-subhead-size: 24px;
+  --mdc-dialog-subhead-weight: 700;
+  --mdc-dialog-supporting-text-size: 18px;
 }

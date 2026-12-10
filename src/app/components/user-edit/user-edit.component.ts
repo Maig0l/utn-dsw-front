@@ -19,7 +19,6 @@ import { MatChipsModule } from '@angular/material/chips';
 import { CommonModule } from '@angular/common';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { TagService } from '../../services/tag.service';
 import { Tag } from '../../model/tag.model';
 import { debounceTime, map, Observable, switchMap } from 'rxjs';
@@ -29,29 +28,6 @@ import { environment } from '../../../environments/environment';
 import { LoginService } from '../../services/auth/login.service';
 import { linkToStaticResource } from '../../../utils/linkToStaticResource';
 import { ErrorNotifierService } from '../../services/error-notifier.service';
-
-@Component({
-  selector: 'app-user-edit-succss-dialog',
-  standalone: true,
-  template: `
-    <h2 mat-dialog-title>Update Successful!</h2>
-    <mat-dialog-content>
-      User data updated correctly, returning to profile.
-    </mat-dialog-content>
-  `,
-  styles: [
-    `
-      h2 {
-        color: #4caf50;
-      }
-      mat-dialog-content {
-        font-size: 16px;
-      }
-    `,
-  ],
-  imports: [MatDialogModule],
-})
-export class UserEditSuccessDialogComponent {}
 
 @Component({
   selector: 'app-user-edit',
@@ -70,7 +46,6 @@ export class UserEditSuccessDialogComponent {}
     MatCardModule,
     MatRippleModule,
     FormsModule,
-    MatDialogModule,
   ],
   providers: [UserService, TagService],
   templateUrl: './user-edit.component.html',
@@ -165,7 +140,6 @@ export class UserEditComponent implements OnInit {
     private route: ActivatedRoute,
     private userService: UserService,
     private tagService: TagService,
-    private dialog: MatDialog,
     private loginService: LoginService,
   ) {}
 
@@ -281,10 +255,10 @@ export class UserEditComponent implements OnInit {
           this.userUpdated = true;
           this.uploadImages();
 
-          const dialogRef = this.dialog.open(UserEditSuccessDialogComponent);
+          this.errorNotifier.success('Profile updated successfully');
 
+          // Se espera un poco antes de volver al perfil (las imágenes se suben aparte)
           setTimeout(() => {
-            dialogRef.close();
             this.router.navigate(['/user/' + this.updateForm.value.nick]);
           }, 2000);
         },
